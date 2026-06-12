@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DITA — demonstração automática</title>
+<style>
+:root{--bg:#fff;--surface:#f7f7fa;--card:#fff;--ink:#16181f;--muted:#6e7385;--line:#e6e7ee;--shadow:0 10px 30px rgba(20,22,35,.08);
+--dream:#8b5cf6;--imagine:#ec4899;--think:#0ea5e9;--act:#10b981;--flow:#f59e0b;--accent:var(--dream)}
+html.dark{--bg:#0d0f16;--surface:#141826;--card:#181d2e;--ink:#eceef6;--muted:#8b93a7;--line:#262c40;--shadow:0 10px 30px rgba(0,0,0,.45)}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:var(--bg);color:var(--ink);min-height:100vh;overflow-x:hidden;transition:background .5s,color .5s;display:flex;flex-direction:column}
+.rail{height:92px;display:flex;align-items:center;padding:0 26px;gap:24px;position:relative;z-index:30;flex-shrink:0}
+.logo{font-weight:700;font-size:16px;letter-spacing:3px;background:linear-gradient(90deg,var(--dream),var(--imagine),var(--think),var(--act),var(--flow));-webkit-background-clip:text;background-clip:text;color:transparent}
+.beta{font-size:10px;letter-spacing:1px;color:var(--accent);border:1px solid var(--accent);border-radius:99px;padding:2px 8px;margin-left:-12px}
+.track{flex:1;position:relative;height:64px;display:flex;align-items:center;justify-content:center;gap:56px}
+.track::before,.track::after{content:'';position:absolute;left:3%;right:3%;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--dream),var(--imagine),var(--think),var(--act),var(--flow));opacity:.28}
+.track::before{top:24px}.track::after{top:38px}
+.ties{position:absolute;left:3%;right:3%;top:20px;height:22px;display:flex;justify-content:space-between;pointer-events:none}
+.ties i{width:2px;height:100%;background:var(--line)}
+.train{position:absolute;top:14px;width:60px;height:34px;border-radius:10px;pointer-events:none;background:color-mix(in srgb,var(--accent) 16%,transparent);border:2px solid var(--accent);transition:left .6s cubic-bezier(.34,1.3,.5,1),background .5s,border-color .5s;box-shadow:0 0 22px color-mix(in srgb,var(--accent) 35%,transparent)}
+.train::before,.train::after{content:'';position:absolute;bottom:-8px;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.train::before{left:6px}.train::after{right:6px}
+.orb{position:relative;width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;z-index:2;background:var(--card);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.orb .dot{width:17px;height:17px;border-radius:50%;background:var(--c);transition:all .4s;animation:breathe 3.4s ease-in-out infinite}
+.orb[data-m="dream"]{--c:var(--dream)}.orb[data-m="imagine"]{--c:var(--imagine)}.orb[data-m="think"]{--c:var(--think)}.orb[data-m="act"]{--c:var(--act)}.orb[data-m="station"]{--c:var(--flow)}
+.orb.on{transform:scale(1.2)}
+.orb.on .dot{width:28px;height:28px;box-shadow:0 0 0 7px color-mix(in srgb,var(--c) 15%,transparent),0 0 24px var(--c)}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.16)}}
+.lbl{position:absolute;top:58px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--muted);white-space:nowrap}
+.stage{flex:1;position:relative;padding:6px 36px 120px;max-width:1180px;width:100%;margin:0 auto}
+.aurora{position:fixed;inset:0;pointer-events:none;opacity:.5;transition:background 1s;background:radial-gradient(700px 360px at 50% 0%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 70%);z-index:0}
+canvas#neuro{position:fixed;inset:0;pointer-events:none;opacity:.45;z-index:0}
+.head{text-align:center;position:relative;z-index:1}
+.head h1{font-size:24px;font-weight:600}
+.head h1 b{color:var(--accent);transition:color .5s}
+.sub{color:var(--muted);font-size:13.5px;margin:6px auto 18px;text-align:center;max-width:640px;position:relative;z-index:1}
+.panel{position:relative;display:none;animation:rise .5s ease both;z-index:1}
+.panel.on{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;box-shadow:var(--shadow);transition:transform .3s,border-color .3s;animation:rise .6s ease both;position:relative}
+.card .k{display:inline-block;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);margin-bottom:9px}
+.card h3{font-size:14.5px;font-weight:600;margin-bottom:5px}
+.card p{font-size:12.5px;color:var(--muted);line-height:1.55}
+.card .src{margin-top:9px;font-size:11px;color:var(--muted)}
+.hyp{border-style:dashed}
+.bars{display:flex;gap:5px;align-items:flex-end;height:42px;margin-top:10px}
+.bars i{flex:1;border-radius:4px 4px 0 0;background:var(--accent);opacity:.85;min-height:3px;animation:grow 1s both}
+@keyframes grow{from{height:0}}
+.dreamtrain{position:fixed;top:44%;left:-340px;z-index:40;display:flex;gap:10px;pointer-events:none;transition:left 1.8s cubic-bezier(.3,.7,.3,1)}
+.dreamtrain .loco,.dreamtrain .wag{width:92px;height:52px;border-radius:12px;background:color-mix(in srgb,var(--dream) 18%,var(--card));border:2px solid var(--dream);position:relative;box-shadow:0 0 24px color-mix(in srgb,var(--dream) 40%,transparent)}
+.dreamtrain .loco::after{content:'DITA';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;letter-spacing:2px;color:var(--dream)}
+.dreamtrain .wag::after{content:'◆';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dream);font-size:15px}
+.chatbox{position:fixed;left:50%;top:54%;transform:translate(-50%,-50%);width:min(600px,90vw);z-index:25;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);display:flex;flex-direction:column;max-height:56vh;transition:all .45s cubic-bezier(.4,0,.2,1)}
+.chatbox.hidden{opacity:0;pointer-events:none;transform:translate(-50%,-44%) scale(.96)}
+.chathead{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.chathead .pulse{width:16px;height:16px;border-radius:50%;background:conic-gradient(var(--dream),var(--imagine),var(--think),var(--act),var(--flow),var(--dream));animation:spin 5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.chathead b{font-size:13px;flex:1}
+.chatlog{padding:16px 18px;overflow-y:auto;flex:1}
+.bub{max-width:80%;padding:11px 15px;border-radius:15px;font-size:13.5px;line-height:1.55;margin-bottom:10px;animation:rise .35s both;white-space:pre-wrap}
+.bub.me{background:var(--accent);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.bub.ai{background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}
+.steps{display:flex;gap:6px;margin:4px 0 10px;flex-wrap:wrap}
+.steps span{font-size:11px;color:var(--act);border:1px solid color-mix(in srgb,var(--act) 40%,transparent);border-radius:99px;padding:3px 9px;background:var(--card);animation:rise .35s both}
+.cmd{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:min(600px,88vw);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);z-index:45}
+.cmd .pulse{width:22px;height:22px;border-radius:50%;flex-shrink:0;background:conic-gradient(var(--dream),var(--imagine),var(--think),var(--act),var(--flow),var(--dream));animation:spin 5s linear infinite}
+.cmd .fake{flex:1;font-size:14px;color:var(--ink);min-height:20px}
+.cmd .fake .caret{display:inline-block;width:2px;height:16px;background:var(--accent);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.cmd .go{border:none;border-radius:12px;padding:10px 18px;background:var(--accent);color:#fff;font-size:13px}
+.platform{border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:16px 18px;margin-bottom:14px;position:relative;overflow:hidden}
+.platform::before{content:'';position:absolute;left:0;right:0;bottom:10px;height:2px;background:linear-gradient(90deg,var(--flow),transparent);opacity:.35}
+.platform h3{font-size:13.5px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.platform h3 .sig{width:10px;height:10px;border-radius:50%;background:var(--flow);animation:breathe 2.6s infinite}
+.passengers{display:flex;gap:10px;flex-wrap:wrap}
+.pass{border:1px solid var(--line);border-radius:14px;padding:9px 13px;background:var(--surface);font-size:12px;display:flex;align-items:center;gap:9px;animation:rise .4s both}
+.pass .ic{width:28px;height:28px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:11px;background:color-mix(in srgb,var(--flow) 14%,transparent);color:var(--flow);font-weight:700}
+.pass small{display:block;color:var(--muted);font-size:10.5px}
+/* legenda do tutorial */
+.cap{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:60;background:var(--ink);color:var(--bg);padding:13px 22px;border-radius:16px;font-size:15px;max-width:min(640px,88vw);text-align:center;box-shadow:var(--shadow);opacity:0;transition:opacity .4s;line-height:1.5}
+.cap.on{opacity:1}
+.cap b{color:#c4b5fd}
+/* overlay inicial */
+.overlay{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .8s;padding:30px}
+.overlay.off{opacity:0;pointer-events:none}
+.overlay .biglogo{font-size:clamp(56px,11vw,120px);font-weight:800;letter-spacing:10px;background:linear-gradient(90deg,var(--dream),var(--imagine),var(--think),var(--act));-webkit-background-clip:text;background-clip:text;color:transparent}
+.overlay p{color:var(--muted);font-size:clamp(15px,2vw,20px);margin:14px 0 30px}
+.overlay button{border:none;border-radius:99px;padding:16px 36px;font-size:17px;font-weight:600;color:#fff;cursor:pointer;background:linear-gradient(90deg,var(--dream),var(--imagine));box-shadow:0 14px 40px rgba(139,92,246,.4);transition:transform .25s}
+.overlay button:hover{transform:scale(1.06)}
+.progress{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--dream),var(--imagine),var(--think),var(--act),var(--flow));width:0;z-index:70;transition:width .8s linear}
+.skip{position:fixed;top:14px;right:16px;z-index:70;font-size:12px;color:var(--muted);border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;cursor:pointer}
+@media(max-width:760px){.track{gap:24px}.stage{padding:6px 14px 150px}}
+</style>
+</head>
+<body>
+
+<div class="overlay" id="ov">
+  <div class="biglogo">DITA</div>
+  <p>Dream · Imagine · Think · Act<br>Assista a DITA sonhar, imaginar, pensar e agir — sozinha.</p>
+  <button onclick="startDemo()">▶ Iniciar demonstração</button>
+</div>
+<div class="progress" id="prog"></div>
+<button class="skip" id="skip" style="display:none" onclick="endDemo()">pular ✕</button>
+
+<nav class="rail">
+  <span class="logo">DITA</span><span class="beta">DEMO</span>
+  <div class="track" id="track">
+    <div class="ties" id="ties"></div>
+    <div class="train" id="train"></div>
+    <button class="orb on" data-m="dream"><span class="dot"></span><span class="lbl">sonhado</span></button>
+    <button class="orb" data-m="imagine"><span class="dot"></span><span class="lbl">imaginado</span></button>
+    <button class="orb" data-m="think"><span class="dot"></span><span class="lbl">pensado</span></button>
+    <button class="orb" data-m="act"><span class="dot"></span><span class="lbl">agido</span></button>
+    <button class="orb" data-m="station"><span class="dot"></span><span class="lbl">estação</span></button>
+  </div>
+</nav>
+
+<canvas id="neuro"></canvas>
+<div class="aurora"></div>
+
+<main class="stage">
+  <div class="head"><h1>Olá — eu <b id="verb">sonhei</b> com seus dados</h1></div>
+  <p class="sub" id="sub"></p>
+  <section class="panel on" id="p-dream"><div class="grid" id="g-dream"></div></section>
+  <section class="panel" id="p-imagine"><div class="grid" id="g-imagine"></div></section>
+  <section class="panel" id="p-think"><div class="grid"></div></section>
+  <section class="panel" id="p-act"><div class="grid" id="g-act"></div></section>
+  <section class="panel" id="p-station">
+    <div class="platform"><h3><span class="sig"></span>Plataforma de chegada — dados importados</h3><div class="passengers" id="inb"></div></div>
+    <div class="platform"><h3><span class="sig"></span>Plataforma de partida — resultados prontos</h3><div class="passengers" id="outb"></div></div>
+  </section>
+</main>
+
+<div class="dreamtrain" id="dtrain"><div class="loco"></div><div class="wag"></div><div class="wag"></div></div>
+
+<div class="chatbox hidden" id="chat">
+  <div class="chathead"><div class="pulse"></div><b>DITA · pensando com você</b></div>
+  <div class="chatlog" id="log"></div>
+</div>
+
+<div class="cmd"><div class="pulse"></div><div class="fake" id="fake"><span style="color:var(--muted)">Fale com a DITA…</span></div><button class="go">Enviar</button></div>
+<div class="cap" id="cap"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+for(let i=0;i<34;i++){$('ties').appendChild(document.createElement('i'))}
+const MODES={dream:['sonhei','var(--dream)'],imagine:['imaginei','var(--imagine)'],think:['pensei','var(--think)'],act:['agi','var(--act)'],station:['organizei','var(--flow)']};
+function go(m){
+ document.querySelectorAll('.orb').forEach(x=>x.classList.toggle('on',x.dataset.m===m));
+ document.documentElement.style.setProperty('--accent',MODES[m][1]);
+ $('verb').textContent=MODES[m][0];
+ document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+ const p=$('p-'+m);void p.offsetWidth;p.classList.add('on');placeTrain();
+}
+function placeTrain(){const on=document.querySelector('.orb.on'),tr=$('track').getBoundingClientRect(),o=on.getBoundingClientRect();$('train').style.left=(o.left-tr.left+o.width/2-30)+'px'}
+addEventListener('resize',placeTrain);
+
+/* neurônios */
+const cv=$('neuro'),cx=cv.getContext('2d');let P=[];
+function fit(){cv.width=innerWidth;cv.height=innerHeight}fit();addEventListener('resize',fit);
+for(let i=0;i<38;i++)P.push({x:Math.random(),y:Math.random(),vx:(Math.random()-.5)*.0006,vy:(Math.random()-.5)*.0006});
+(function t(){cx.clearRect(0,0,cv.width,cv.height);
+P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>1)p.vx*=-1;if(p.y<0||p.y>1)p.vy*=-1});
+for(let a=0;a<P.length;a++)for(let b=a+1;b<P.length;b++){const A=P[a],B=P[b],dx=(A.x-B.x)*cv.width,dy=(A.y-B.y)*cv.height,d=Math.hypot(dx,dy);
+if(d<130){cx.strokeStyle=`rgba(139,92,246,${(1-d/130)*.16})`;cx.beginPath();cx.moveTo(A.x*cv.width,A.y*cv.height);cx.lineTo(B.x*cv.width,B.y*cv.height);cx.stroke()}}
+P.forEach(p=>{cx.fillStyle='rgba(139,92,246,.3)';cx.beginPath();cx.arc(p.x*cv.width,p.y*cv.height,2,0,7);cx.fill()});
+requestAnimationFrame(t)})();
+
+/* helpers do roteiro */
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function cap(t){const c=$('cap');c.innerHTML=t;c.classList.add('on')}
+function capOff(){$('cap').classList.remove('on')}
+function card(g,k,h,p,src,hyp,bars){
+ const c=document.createElement('div');c.className='card'+(hyp?' hyp':'');
+ c.innerHTML=`<span class="k">${k}</span><h3>${h}</h3><p>${p}</p><div class="src">${src}</div>`;
+ if(bars){const b=document.createElement('div');b.className='bars';bars.forEach(v=>{const i=document.createElement('i');i.style.height=v+'%';b.appendChild(i)});c.appendChild(b)}
+ $(g).appendChild(c);
+}
+function trainPass(){const t=$('dtrain');t.style.transition='none';t.style.left='-340px';void t.offsetWidth;t.style.transition='left 1.8s cubic-bezier(.3,.7,.3,1)';t.style.left=(innerWidth+60)+'px'}
+async function typeIn(text){
+ const f=$('fake');f.innerHTML='<span class="caret"></span>';
+ for(const ch of text){f.innerHTML=f.textContent.replace(/$/,'')+ch+'<span class="caret"></span>';await wait(42)}
+ await wait(450);f.innerHTML='<span style="color:var(--muted)">Fale com a DITA…</span>';
+}
+function bub(t,who){const b=document.createElement('div');b.className='bub '+who;b.textContent=t;$('log').appendChild(b);$('log').scrollTop=1e9}
+function steps(){const s=document.createElement('div');s.className='steps';s.innerHTML='<span>✓ decompus a pergunta</span><span>✓ busquei nos seus dados</span><span>✓ calculei e validei</span>';$('log').appendChild(s);$('log').scrollTop=1e9}
+function pass(g,ext,name,tag){$(g).innerHTML+=`<div class="pass"><div class="ic">${ext}</div><div>${name}<small>${tag}</small></div></div>`}
+function prog(p){$('prog').style.width=p+'%'}
+
+/* ===== ROTEIRO AUTOMÁTICO ===== */
+let running=false;
+async function startDemo(){
+ if(running)return;running=true;
+ $('ov').classList.add('off');$('skip').style.display='block';
+ $('sub').textContent='Demonstração automática — assista a DITA trabalhar.';
+
+ prog(5);cap('Esta é a <b>DITA</b> — uma IA de dados com 4 estados mentais. A navegação é um trilho de trem. 🚂');
+ await wait(4200);
+
+ prog(12);cap('Primeiro, os dados chegam na <b>Estação</b>: alguém importou a planilha <b>vendas.csv</b>…');
+ go('station');pass('inb','CSV','vendas.csv','120 linhas · aguardando o trem');
+ await wait(4200);
+
+ prog(22);cap('Enquanto ninguém usava o app, a DITA <b>SONHOU</b> com esses dados. O trem dos sonhos entrega o que ela descobriu:');
+ go('dream');trainPass();
+ await wait(1900);
+ card('g-dream','sonho · visão geral','vendas.csv','120 linhas, 4 colunas. Numéricas: vendas. Categóricas: região, produto, mês.','verificado em vendas.csv');
+ await wait(1300);
+ card('g-dream','sonho · padrão','“vendas” somou 184.230','Média 1.535, mínimo 89, máximo 4.870 — em 120 registros válidos.','cálculo real · query #1');
+ await wait(1300);
+ card('g-dream','sonho · concentração','“Sudeste” lidera em região','46 ocorrências (38% do total).','contagem real · query #2',false,[100,62,48,35,22]);
+ await wait(1300);
+ card('g-dream','sonho · alerta','Terças vendem 23% menos','Padrão consistente. Sugiro investigar logística ou criar oferta de terça.','série temporal · confiança 91%');
+ cap('Cada sonho carrega a <b>prova</b>: a consulta e a fonte. A DITA <b>nunca inventa</b> um número.');
+ await wait(4600);
+
+ prog(38);cap('Agora ela <b>IMAGINA</b>: cenários e hipóteses — sempre com borda tracejada, para nunca confundir com fato.');
+ go('imagine');
+ await wait(800);
+ card('g-imagine','hipótese · cenário','E se as vendas crescerem 10%?','Total iria de 184.230 para 202.653. Cenário −10%: 165.807. Simulação, não previsão.','hipótese — não é fato',true,[60,78,45,88,52]);
+ await wait(1300);
+ card('g-imagine','hipótese · brainstorm','12 ideias sem julgamento','Oferta de terça, kit presente, frete grátis acima de R$ 200, assinatura mensal…','dinâmica criativa',true);
+ await wait(1300);
+ card('g-imagine','pare · comece · continue','Dinâmica do trimestre','Parar: canal com CAC 3× maior. Começar: recompra automática. Continuar: cupons.','brainstorming',true);
+ await wait(4200);
+
+ prog(56);cap('Hora de <b>PENSAR</b>: converse com os dados em português. Veja o raciocínio dela antes de responder…');
+ go('think');$('chat').classList.remove('hidden');
+ await wait(1200);
+ await typeIn('qual região caiu mais e por quê?');
+ bub('Qual região caiu mais e por quê?','me');
+ await wait(700);steps();
+ await wait(1400);
+ bub('O Norte caiu 14% em junho. 70% da queda vem de um único cliente que não compra desde 12/05. Quer que eu rascunhe um plano de reativação?','ai');
+ await wait(4600);
+ await typeIn('gerar relatório');
+ bub('Gerar relatório','me');
+ await wait(700);steps();
+ await wait(1200);
+ bub('Pronto! Gerei o relatório completo de vendas.csv — está no modo Agir e na plataforma de partida, pronto para baixar. 📄','ai');
+ await wait(3600);
+
+ prog(74);cap('E ela <b>AGE</b>: entregas reais nos 4 níveis de análise — descritiva, diagnóstica, preditiva e prescritiva.');
+ $('chat').classList.add('hidden');go('act');
+ await wait(800);
+ card('g-act','descritiva · entrega','Relatório de junho','O que aconteceu: totais, médias e rankings — calculados, não estimados.','⬇ baixável');
+ await wait(1100);
+ card('g-act','diagnóstica','Por que o Norte caiu','Drill-down com o cliente responsável por 70% da queda.','⬇ baixável');
+ await wait(1100);
+ card('g-act','preditiva','Projeção do trimestre','3 cenários com base na série histórica.','⬇ baixável');
+ await wait(1100);
+ card('g-act','prescritiva','O que fazer agora','Plano priorizado: reativar cliente, oferta de terça, repor estoque.','⬇ baixável');
+ await wait(4200);
+
+ prog(90);cap('Tudo termina na <b>Estação de Dados</b>: chegadas e partidas organizadas, com download de tudo de uma vez. 🚉');
+ go('station');
+ pass('outb','TXT','relatorio-junho.txt','pronto para embarcar');
+ pass('outb','TXT','diagnostico-norte.txt','pronto para embarcar');
+ pass('outb','TXT','projecao-q3.txt','pronto para embarcar');
+ pass('outb','ZIP','dita-resultados.zip','⬇ baixar tudo');
+ await wait(4600);
+
+ prog(100);cap('<b>DITA</b> — ela sonha, imagina, pensa e age. Criada com o Claude Fable 5 (Anthropic).<br>Teste: <b>dita.taynaazevedodealmeida.workers.dev</b>');
+ await wait(6000);
+ endDemo();
+}
+function endDemo(){
+ capOff();$('skip').style.display='none';running=false;
+ const ov=$('ov');ov.querySelector('p').innerHTML='Quer ver de novo?';
+ ov.querySelector('button').textContent='↻ Repetir demonstração';
+ ov.classList.remove('off');
+ ['g-dream','g-imagine','g-act','inb','outb','log'].forEach(g=>$(g).innerHTML='');
+ $('chat').classList.add('hidden');prog(0);go('dream');
+}
+placeTrain();
+</script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>DITA — Dream · Imagine · Think · Act</title>
+<style>
+:root{
+  --bg:#ffffff; --surface:#f7f7fa; --card:#ffffff; --ink:#16181f; --muted:#6e7385;
+  --line:#e6e7ee; --shadow:0 10px 30px rgba(20,22,35,.08);
+  --dream:#8b5cf6; --imagine:#ec4899; --think:#0ea5e9; --act:#10b981; --flow:#f59e0b;
+}
+html.dark{
+  --bg:#0d0f16; --surface:#141826; --card:#181d2e; --ink:#eceef6; --muted:#8b93a7;
+  --line:#262c40; --shadow:0 10px 30px rgba(0,0,0,.45);
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:var(--bg); color:var(--ink); height:100vh; overflow:hidden; transition:background .5s,color .5s; display:flex; flex-direction:column}
+
+/* ===== TRILHO DE TREM — barra superior dinâmica ===== */
+.rail{height:92px; width:100%; display:flex; align-items:center; padding:0 28px; gap:26px; position:relative; z-index:30}
+.logo{font-weight:700; font-size:16px; letter-spacing:3px;
+  background:linear-gradient(90deg,var(--dream),var(--imagine),var(--think),var(--act),var(--flow));
+  -webkit-background-clip:text; background-clip:text; color:transparent}
+.track{flex:1; position:relative; height:64px; display:flex; align-items:center; justify-content:center; gap:64px}
+/* os dois trilhos */
+.track::before,.track::after{content:''; position:absolute; left:4%; right:4%; height:2px; border-radius:2px;
+  background:linear-gradient(90deg,var(--dream),var(--imagine),var(--think),var(--act),var(--flow)); opacity:.28}
+.track::before{top:24px}.track::after{top:38px}
+/* dormentes */
+.ties{position:absolute; left:4%; right:4%; top:20px; height:22px; display:flex; justify-content:space-between; pointer-events:none}
+.ties i{width:2px; height:100%; background:var(--line); opacity:.8}
+/* vagão que desliza até o modo ativo */
+.train{position:absolute; top:14px; width:62px; height:34px; border-radius:10px; pointer-events:none;
+  background:color-mix(in srgb,var(--accent) 16%,transparent); border:2px solid var(--accent);
+  transition:left .6s cubic-bezier(.34,1.3,.5,1), background .5s, border-color .5s;
+  box-shadow:0 0 22px color-mix(in srgb,var(--accent) 35%,transparent)}
+.train::before,.train::after{content:''; position:absolute; bottom:-8px; width:10px; height:10px; border-radius:50%; background:var(--accent); transition:background .5s}
+.train::before{left:7px}.train::after{right:7px}
+
+.orb{position:relative; width:46px; height:46px; border-radius:50%; border:none; cursor:pointer; z-index:2;
+  background:var(--card); box-shadow:var(--shadow); display:flex; align-items:center; justify-content:center;
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.orb .dot{width:17px;height:17px;border-radius:50%; background:var(--c); transition:all .4s; animation:breathe 3.4s ease-in-out infinite}
+.orb[data-m="dream"]{--c:var(--dream)} .orb[data-m="imagine"]{--c:var(--imagine)}
+.orb[data-m="think"]{--c:var(--think)} .orb[data-m="act"]{--c:var(--act)} .orb[data-m="flow"]{--c:var(--flow)}
+.orb:hover{transform:scale(1.18)}
+.orb.on{transform:scale(1.22)}
+.orb.on .dot{width:28px;height:28px; box-shadow:0 0 0 7px color-mix(in srgb,var(--c) 15%,transparent), 0 0 24px var(--c)}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+/* linha de raciocínio — tooltip abaixo do orbe */
+.orb .tip{position:absolute; top:58px; left:50%; transform:translateX(-50%) translateY(-6px); opacity:0; pointer-events:none;
+  background:var(--ink); color:var(--bg); font-size:12px; padding:6px 12px; border-radius:8px; white-space:nowrap; transition:all .25s; z-index:50}
+.orb .tip b{display:block; font-size:12.5px; letter-spacing:.5px}
+.orb .tip small{opacity:.75}
+.orb:hover .tip{opacity:1; transform:translateX(-50%) translateY(0)}
+.theme{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:16px;color:var(--ink);transition:transform .3s}
+.theme:hover{transform:rotate(40deg)}
+
+/* ===== PALCO ===== */
+.stage{flex:1; overflow:hidden; position:relative; padding:18px 40px 120px}
+.aurora{position:absolute; inset:0; pointer-events:none; opacity:.5; transition:background 1s;
+  background:radial-gradient(700px 360px at 50% 0%, color-mix(in srgb,var(--accent) 13%,transparent), transparent 70%)}
+.head{text-align:center; position:relative}
+.head h1{font-size:26px; font-weight:600}
+.head h1 b{color:var(--accent); font-weight:700; transition:color .5s}
+.tone{display:inline-block; margin-top:8px; font-size:12px; color:var(--muted); border:1px solid var(--line); border-radius:99px; padding:5px 14px; background:var(--card)}
+.tone i{color:var(--act); font-style:normal}
+.sub{color:var(--muted); font-size:14px; margin:8px 0 22px; position:relative; text-align:center}
+
+.panel{position:relative; display:none; animation:rise .5s ease both}
+.panel.on{display:block}
+@keyframes rise{from{opacity:0; transform:translateY(16px)}to{opacity:1; transform:none}}
+.grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px}
+.card{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:18px 20px; box-shadow:var(--shadow);
+  transition:transform .3s, border-color .3s; animation:rise .6s ease both; position:relative}
+.card:nth-child(2){animation-delay:.08s}.card:nth-child(3){animation-delay:.16s}.card:nth-child(4){animation-delay:.24s}
+.card:hover{transform:translateY(-4px); border-color:var(--accent)}
+.card .k{display:inline-block; font-size:10.5px; letter-spacing:1px; text-transform:uppercase; padding:3px 10px; border-radius:99px;
+  background:color-mix(in srgb,var(--accent) 12%,transparent); color:var(--accent); margin-bottom:10px}
+.card h3{font-size:15px; font-weight:600; margin-bottom:6px}
+.card p{font-size:13px; color:var(--muted); line-height:1.55}
+.card .src{margin-top:10px; font-size:11.5px; color:var(--muted)}
+.card .src u{text-decoration:none; color:var(--accent); cursor:pointer}
+.dl{position:absolute; top:14px; right:14px; width:30px; height:30px; border-radius:9px; border:1px solid var(--line);
+  background:var(--surface); color:var(--accent); cursor:pointer; font-size:14px; transition:all .25s}
+.dl:hover{background:var(--accent); color:#fff; border-color:var(--accent)}
+.hyp{border-style:dashed}
+.bars{display:flex; gap:5px; align-items:flex-end; height:46px; margin-top:12px}
+.bars i{flex:1; border-radius:4px 4px 0 0; background:var(--accent); opacity:.85; animation:grow 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{height:0 !important}}
+
+canvas#neuro{position:absolute; inset:0; pointer-events:none; opacity:.5}
+
+/* ===== CHAT CENTRAL minimizável ===== */
+.chatbox{position:fixed; left:50%; top:50%; transform:translate(-50%,-46%); width:min(640px,86vw); z-index:25;
+  background:var(--card); border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow);
+  display:flex; flex-direction:column; max-height:62vh; transition:all .45s cubic-bezier(.4,0,.2,1)}
+.chatbox.hidden{opacity:0; pointer-events:none; transform:translate(-50%,-40%) scale(.96)}
+.chatbox.min{top:auto; bottom:96px; transform:translateX(-50%); max-height:46px; overflow:hidden; border-radius:99px; cursor:pointer}
+.chathead{display:flex; align-items:center; gap:10px; padding:12px 18px; border-bottom:1px solid var(--line); flex-shrink:0}
+.chatbox.min .chathead{border-bottom:none}
+.chathead .pulse{width:16px;height:16px;border-radius:50%;
+  background:conic-gradient(var(--dream),var(--imagine),var(--think),var(--act),var(--flow),var(--dream)); animation:spin 5s linear infinite}
+.chathead b{font-size:13px; flex:1}
+.chathead button{border:none; background:none; color:var(--muted); cursor:pointer; font-size:14px; padding:2px 6px}
+.chatlog{padding:18px; overflow-y:auto}
+.bub{max-width:74%; padding:12px 16px; border-radius:16px; font-size:13.5px; line-height:1.55; margin-bottom:10px; animation:rise .4s both}
+.me{background:var(--accent); color:#fff; margin-left:auto; border-bottom-right-radius:4px}
+.ai{background:var(--surface); border:1px solid var(--line); border-bottom-left-radius:4px}
+.steps{display:flex; gap:8px; margin:8px 0 14px; flex-wrap:wrap}
+.steps span{font-size:11.5px; color:var(--muted); border:1px solid var(--line); border-radius:99px; padding:4px 10px; background:var(--card); animation:rise .4s both}
+.steps span.ok{color:var(--act); border-color:color-mix(in srgb,var(--act) 40%,transparent)}
+
+/* ===== FLUXO NEURAL (n8n interno da DITA) ===== */
+.flowwrap{display:grid; grid-template-columns:1.4fr 1fr; gap:16px}
+.flowcard{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:16px; box-shadow:var(--shadow)}
+.flowcard h3{font-size:14px; font-weight:600; margin-bottom:4px; text-align:center}
+.flowcard small{display:block; text-align:center; color:var(--muted); font-size:11.5px; margin-bottom:8px}
+.flowcard svg{width:100%; height:auto}
+.fnode{fill:var(--surface); stroke:var(--line)}
+.flabel{fill:var(--ink); font-size:10px; text-anchor:middle}
+.fsub{fill:var(--muted); font-size:8px; text-anchor:middle}
+.fedge{stroke:var(--flow); stroke-width:1.6; fill:none; opacity:.55; stroke-dasharray:6 5; animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-11}}
+.nedge{stroke:var(--accent); stroke-width:1; opacity:.3}
+.neuron{fill:color-mix(in srgb,var(--accent) 22%,var(--card)); stroke:var(--accent); stroke-width:1.4}
+.neuron.fire{animation:fire 2.2s ease-in-out infinite}
+@keyframes fire{0%,100%{stroke-width:1.4}50%{stroke-width:3.4}}
+.badge{font-size:10.5px; color:var(--flow); border:1px dashed var(--flow); border-radius:99px; padding:3px 10px; display:inline-block; margin-top:8px}
+
+/* ===== barra de comando ===== */
+.cmd{position:fixed; left:50%; bottom:28px; transform:translateX(-50%); width:min(640px,84vw);
+  background:var(--card); border:1px solid var(--line); border-radius:18px; padding:8px 8px 8px 12px;
+  display:flex; align-items:center; gap:10px; box-shadow:var(--shadow); z-index:40}
+.cmd .pulse{width:22px;height:22px;border-radius:50%; flex-shrink:0;
+  background:conic-gradient(var(--dream),var(--imagine),var(--think),var(--act),var(--flow),var(--dream)); animation:spin 5s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cmd input[type=text]{flex:1; border:none; outline:none; background:none; color:var(--ink); font-size:14px}
+.attach{width:36px;height:36px;border-radius:11px;border:1px dashed var(--line);background:none;color:var(--muted);cursor:pointer;font-size:15px;flex-shrink:0;transition:all .25s}
+.attach:hover{color:var(--accent); border-color:var(--accent)}
+.cmd button.send{border:none; border-radius:12px; padding:10px 18px; background:var(--accent); color:#fff; font-size:13px; cursor:pointer; transition:background .5s}
+.filetag{font-size:11px; color:var(--accent); background:color-mix(in srgb,var(--accent) 10%,transparent); border-radius:99px; padding:3px 10px; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+</style>
+</head>
+<body>
+
+<nav class="rail">
+  <div class="logo">DITA</div>
+  <div class="track" id="track">
+    <div class="ties" id="ties"></div>
+    <div class="train" id="train"></div>
+    <button class="orb on" data-m="dream"><span class="dot"></span><span class="tip"><b>Sonhado</b><small>insights de quando você esteve fora</small></span></button>
+    <button class="orb" data-m="imagine"><span class="dot"></span><span class="tip"><b>Imaginado</b><small>cenários e brainstorming</small></span></button>
+    <button class="orb" data-m="think"><span class="dot"></span><span class="tip"><b>Pensado</b><small>converse com seus dados</small></span></button>
+    <button class="orb" data-m="act"><span class="dot"></span><span class="tip"><b>Agido</b><small>relatórios, planilhas, dashboards</small></span></button>
+    <button class="orb" data-m="flow"><span class="dot"></span><span class="tip"><b>Tecido</b><small>fluxos e neurônios criados dos seus dados</small></span></button>
+  </div>
+  <button class="theme" id="theme" title="Alternar claro/escuro">◐</button>
+</nav>
+
+<main class="stage">
+  <canvas id="neuro"></canvas>
+  <div class="aurora"></div>
+
+  <div class="head">
+    <h1>Bom dia, Tayna — eu <b id="verb">sonhei</b> com seus dados</h1>
+    <div class="tone">tom de voz: <i>casual · direto</i></div>
+  </div>
+  <p class="sub" id="sub">Enquanto você esteve offline, analisei 3 fontes. Nada aqui é inventado: cada insight carrega a consulta que o comprova.</p>
+
+  <section class="panel on" id="p-dream">
+    <div class="grid">
+      <div class="card"><button class="dl" title="Baixar resultado">⬇</button><span class="k">sonho · padrão</span><h3>Terças vendem 23% menos</h3><p>Padrão consistente nas últimas 9 semanas. Sugiro investigar logística ou criar oferta de terça.</p><div class="src">verificado em <u>vendas.csv · query #412</u></div></div>
+      <div class="card"><button class="dl" title="Baixar resultado">⬇</button><span class="k">sonho · meta</span><h3>Meta de R$ 1 mi: 61% no ritmo atual</h3><p>Para fechar o ano em 100%, o ticket médio precisa subir R$ 18 ou o volume 11%. Tracei 2 planos.</p><div class="src">objetivo definido por você · <u>plano A/B</u></div></div>
+      <div class="card"><button class="dl" title="Baixar resultado">⬇</button><span class="k">sonho · qualidade</span><h3>Limpei 142 registros</h3><p>CEPs inválidos e duplicatas em clientes. Nada foi apagado: as correções aguardam sua aprovação.</p><div class="src">staging seguro · <u>revisar mudanças</u></div></div>
+      <div class="card"><button class="dl" title="Baixar resultado">⬇</button><span class="k">sonho · futuro</span><h3>Estoque do item B-204 acaba em 12 dias</h3><p>Projeção pela série temporal de saídas. Reposição leva 9 dias — a janela está apertada.</p><div class="src">previsão · confiança 87% · <u>ver modelo</u></div></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-imagine">
+    <div class="grid">
+      <div class="card hyp"><button class="dl" title="Baixar resultado">⬇</button><span class="k">hipótese</span><h3>E se o preço subir 5%?</h3><p>Simulação com elasticidade histórica: receita +3,1% no cenário base, −0,8% no pessimista.</p><div class="bars"><i style="height:60%"></i><i style="height:78%"></i><i style="height:45%"></i><i style="height:88%"></i><i style="height:52%"></i></div></div>
+      <div class="card hyp"><button class="dl" title="Baixar resul
